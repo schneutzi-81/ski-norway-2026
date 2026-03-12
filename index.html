@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ski Holiday Norway 2026</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #21262d;
+    --border: #30363d;
+    --accent: #58a6d4;
+    --accent2: #a8d8f0;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --snow: #ffffff;
+    --radius: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+  }
+
+  header {
+    background: linear-gradient(160deg, #0d1b2e 0%, #0d1117 60%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 24px 32px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% -20%, rgba(88,166,212,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .snowflakes { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .snowflake {
+    position: absolute; top: -10px; color: rgba(255,255,255,0.4);
+    font-size: 1em; animation: fall linear infinite;
+  }
+  @keyframes fall { to { transform: translateY(120px) rotate(360deg); opacity: 0; } }
+
+  header h1 {
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 700; letter-spacing: -0.02em;
+    color: var(--snow); position: relative;
+  }
+  header h1 span { color: var(--accent); }
+  header p { margin-top: 10px; color: var(--muted); font-size: 1rem; position: relative; }
+
+  .stats { display: flex; justify-content: center; gap: 32px; margin-top: 20px; position: relative; }
+  .stat { text-align: center; }
+  .stat-num { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+  .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,17,23,0.95); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px; overflow-x: auto; scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  .nav-inner { display: flex; gap: 4px; padding: 10px 0; min-width: max-content; justify-content: center; }
+  .day-btn {
+    background: none; border: 1px solid transparent;
+    color: var(--muted); padding: 6px 14px; border-radius: 20px;
+    cursor: pointer; font-size: 0.85rem; white-space: nowrap; transition: all 0.2s;
+  }
+  .day-btn:hover { color: var(--text); border-color: var(--border); background: var(--surface2); }
+  .day-btn.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+
+  main { max-width: 1400px; margin: 0 auto; padding: 24px 16px 64px; }
+
+  .day-section { margin-bottom: 56px; scroll-margin-top: 70px; }
+  .day-header {
+    display: flex; align-items: baseline; gap: 16px;
+    margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .day-title { font-size: 1.4rem; font-weight: 700; color: var(--snow); }
+  .day-count { font-size: 0.85rem; color: var(--muted); }
+  .day-date { margin-left: auto; font-size: 0.8rem; color: var(--accent); font-family: monospace; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+
+  .media-item {
+    position: relative; aspect-ratio: 1; overflow: hidden;
+    border-radius: var(--radius); background: var(--surface2);
+    cursor: pointer; border: 1px solid var(--border); transition: transform 0.2s, border-color 0.2s;
+  }
+  .media-item:hover { transform: scale(1.02); border-color: var(--accent); z-index: 1; }
+  .media-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .media-item video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+
+  .badge {
+    position: absolute; top: 8px; left: 8px;
+    background: rgba(0,0,0,0.7); color: #fff;
+    font-size: 0.7rem; padding: 2px 8px; border-radius: 10px;
+    font-weight: 600; letter-spacing: 0.05em; backdrop-filter: blur(4px);
+  }
+  .play-icon {
+    position: absolute; inset: 0; display: flex;
+    align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.2); transition: background 0.2s;
+  }
+  .media-item:hover .play-icon { background: rgba(0,0,0,0.4); }
+  .play-icon svg { width: 48px; height: 48px; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.6)); }
+
+  /* Lightbox */
+  #lightbox {
+    display: none; position: fixed; inset: 0; z-index: 1000;
+    background: rgba(0,0,0,0.95); align-items: center;
+    justify-content: center; flex-direction: column;
+  }
+  #lightbox.open { display: flex; }
+  .lb-toolbar {
+    position: absolute; top: 0; left: 0; right: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);
+  }
+  .lb-info { font-size: 0.85rem; color: var(--muted); }
+  .lb-close {
+    background: none; border: none; color: var(--text); cursor: pointer;
+    font-size: 1.5rem; padding: 4px 10px; border-radius: 6px; transition: background 0.2s;
+  }
+  .lb-close:hover { background: rgba(255,255,255,0.1); }
+  .lb-content { max-width: 95vw; max-height: 85vh; position: relative; }
+  .lb-content img { max-width: 95vw; max-height: 85vh; object-fit: contain; border-radius: 6px; display: block; }
+  .lb-content video { max-width: 95vw; max-height: 85vh; border-radius: 6px; display: block; }
+  .lb-nav {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    background: rgba(255,255,255,0.1); border: none; color: white;
+    width: 48px; height: 48px; border-radius: 50%; cursor: pointer;
+    font-size: 1.3rem; display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s; backdrop-filter: blur(4px);
+  }
+  .lb-nav:hover { background: rgba(255,255,255,0.25); }
+  .lb-prev { left: -64px; }
+  .lb-next { right: -64px; }
+  @media (max-width: 700px) { .lb-prev { left: 8px; } .lb-next { right: 8px; } }
+  .lb-dots { display: flex; gap: 6px; margin-top: 16px; }
+  .lb-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.3); cursor: pointer; transition: background 0.2s; }
+  .lb-dot.active { background: var(--accent); }
+
+  footer { text-align: center; padding: 32px; color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--border); }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="snowflakes" id="snowflakes"></div>
+  <h1>Ski Holiday <span>Norway</span> 2026</h1>
+  <p>Feb 28 – Mar 9 &nbsp;·&nbsp; Norway</p>
+  <div class="stats">
+    <div class="stat"><div class="stat-num">10</div><div class="stat-label">Days</div></div>
+    <div class="stat"><div class="stat-num" id="stat-photos">—</div><div class="stat-label">Photos</div></div>
+    <div class="stat"><div class="stat-num" id="stat-videos">—</div><div class="stat-label">Videos</div></div>
+  </div>
+</header>
+
+<nav><div class="nav-inner" id="nav-inner"></div></nav>
+<main id="main"></main>
+
+<div id="lightbox">
+  <div class="lb-toolbar">
+    <span class="lb-info" id="lb-info"></span>
+    <button class="lb-close" onclick="closeLightbox()">✕</button>
+  </div>
+  <div class="lb-content" id="lb-content">
+    <button class="lb-nav lb-prev" onclick="lbStep(-1)">&#8249;</button>
+    <button class="lb-nav lb-next" onclick="lbStep(1)">&#8250;</button>
+  </div>
+  <div class="lb-dots" id="lb-dots"></div>
+</div>
+
+<footer>Ski Holiday Norway 2026</footer>
+
+<script>
+// All files use processed names: HEIC → .jpg, MOV → .mp4, all in media/
+const days = [
+  {
+    date: '2026-02-28', label: 'Feb 28',
+    files: [
+      {n:'001',t:'video',e:'mp4'},{n:'003',t:'photo',e:'jpg'},{n:'004',t:'photo',e:'jpg'},
+      {n:'006',t:'photo',e:'jpg'},{n:'008',t:'photo',e:'jpg'},{n:'009',t:'photo',e:'jpg'},
+      {n:'010',t:'photo',e:'jpg'},{n:'011',t:'photo',e:'jpg'},{n:'012',t:'photo',e:'jpg'},
+      {n:'013',t:'photo',e:'jpg'},{n:'014',t:'photo',e:'jpg'},{n:'018',t:'video',e:'mp4'},
+      {n:'019',t:'photo',e:'jpg'},{n:'021',t:'photo',e:'jpg'},{n:'022',t:'photo',e:'jpg'},
+      {n:'023',t:'photo',e:'png'},{n:'024',t:'photo',e:'jpg'},{n:'025',t:'photo',e:'jpg'},
+      {n:'027',t:'photo',e:'jpg'},{n:'028',t:'photo',e:'jpg'},{n:'030',t:'photo',e:'jpg'},
+      {n:'031',t:'photo',e:'jpg'},{n:'032',t:'photo',e:'jpg'},{n:'033',t:'photo',e:'jpg'},
+      {n:'034',t:'photo',e:'jpg'},{n:'035',t:'photo',e:'jpg'},{n:'036',t:'photo',e:'jpg'},
+      {n:'037',t:'photo',e:'jpg'},{n:'038',t:'photo',e:'jpg'},{n:'041',t:'video',e:'mp4'},
+      {n:'044',t:'photo',e:'jpg'},{n:'045',t:'photo',e:'jpg'},{n:'046',t:'video',e:'mp4'},
+      {n:'047',t:'photo',e:'jpg'},{n:'048',t:'photo',e:'jpg'},{n:'049',t:'video',e:'mp4'},
+      {n:'053',t:'photo',e:'jpg'},{n:'054',t:'photo',e:'jpg'},{n:'055',t:'photo',e:'jpg'},
+      {n:'059',t:'photo',e:'jpg'},{n:'060',t:'photo',e:'jpg'},{n:'061',t:'photo',e:'jpg'},
+      {n:'062',t:'photo',e:'jpg'}
+    ]
+  },
+  {
+    date: '2026-03-01', label: 'Mar 1',
+    files: [
+      {n:'063',t:'photo',e:'jpg'},{n:'064',t:'photo',e:'jpg'},{n:'065',t:'photo',e:'jpg'},
+      {n:'066',t:'photo',e:'jpg'},{n:'067',t:'photo',e:'jpg'},{n:'068',t:'photo',e:'jpg'},
+      {n:'069',t:'photo',e:'jpg'},{n:'070',t:'photo',e:'jpg'},{n:'071',t:'video',e:'mp4'},
+      {n:'072',t:'photo',e:'jpg'},{n:'075',t:'photo',e:'jpg'},{n:'076',t:'photo',e:'jpg'},
+      {n:'077',t:'photo',e:'jpg'},{n:'078',t:'photo',e:'jpg'},{n:'079',t:'photo',e:'jpg'},
+      {n:'080',t:'photo',e:'jpg'},{n:'081',t:'photo',e:'jpg'},{n:'082',t:'photo',e:'jpg'},
+      {n:'083',t:'photo',e:'jpg'},{n:'084',t:'photo',e:'jpg'},{n:'085',t:'photo',e:'jpg'},
+      {n:'086',t:'photo',e:'jpg'},{n:'087',t:'photo',e:'jpg'},{n:'089',t:'photo',e:'jpg'},
+      {n:'090',t:'photo',e:'jpg'},{n:'091',t:'photo',e:'jpg'},{n:'093',t:'photo',e:'jpg'},
+      {n:'094',t:'photo',e:'jpg'},{n:'095',t:'video',e:'mp4'},{n:'096',t:'video',e:'mp4'},
+      {n:'097',t:'photo',e:'jpg'},{n:'098',t:'photo',e:'jpg'},{n:'099',t:'photo',e:'jpg'},
+      {n:'100',t:'photo',e:'jpg'},{n:'101',t:'photo',e:'jpg'},{n:'102',t:'photo',e:'jpg'},
+      {n:'103',t:'video',e:'mp4'},{n:'104',t:'photo',e:'jpg'},{n:'105',t:'photo',e:'jpg'},
+      {n:'106',t:'photo',e:'png'},{n:'107',t:'photo',e:'jpg'},{n:'108',t:'photo',e:'jpg'},
+      {n:'109',t:'photo',e:'jpg'},{n:'110',t:'photo',e:'jpg'},{n:'111',t:'photo',e:'jpg'},
+      {n:'112',t:'photo',e:'jpg'},{n:'113',t:'photo',e:'jpg'},{n:'114',t:'photo',e:'jpg'},
+      {n:'115',t:'photo',e:'jpg'},{n:'116',t:'photo',e:'jpg'},{n:'117',t:'video',e:'mp4'},
+      {n:'118',t:'video',e:'mp4'},{n:'120',t:'photo',e:'jpg'},{n:'121',t:'photo',e:'jpg'},
+      {n:'122',t:'photo',e:'jpg'},{n:'124',t:'video',e:'mp4'},{n:'125',t:'photo',e:'jpg'},
+      {n:'126',t:'photo',e:'jpg'},{n:'127',t:'video',e:'mp4'},{n:'128',t:'photo',e:'jpg'},
+      {n:'129',t:'photo',e:'jpg'},{n:'130',t:'photo',e:'jpg'},{n:'131',t:'photo',e:'jpg'},
+      {n:'132',t:'photo',e:'jpg'},{n:'133',t:'photo',e:'jpg'},{n:'134',t:'video',e:'mp4'},
+      {n:'135',t:'photo',e:'jpg'},{n:'136',t:'photo',e:'jpg'},{n:'137',t:'photo',e:'jpg'},
+      {n:'138',t:'video',e:'mp4'},{n:'139',t:'photo',e:'jpg'},{n:'140',t:'photo',e:'jpg'},
+      {n:'141',t:'photo',e:'jpg'},{n:'142',t:'photo',e:'jpg'},{n:'143',t:'photo',e:'jpg'},
+      {n:'144',t:'photo',e:'jpg'},{n:'145',t:'photo',e:'jpg'},{n:'146',t:'photo',e:'jpg'},
+      {n:'147',t:'photo',e:'jpg'},{n:'148',t:'photo',e:'jpg'},{n:'149',t:'photo',e:'jpg'},
+      {n:'150',t:'photo',e:'jpg'}
+    ]
+  },
+  {
+    date: '2026-03-02', label: 'Mar 2',
+    files: [
+      {n:'151',t:'photo',e:'jpg'},{n:'152',t:'video',e:'mp4'},{n:'153',t:'video',e:'mp4'},
+      {n:'154',t:'photo',e:'jpg'},{n:'155',t:'photo',e:'jpg'},{n:'156',t:'video',e:'mp4'},
+      {n:'157',t:'photo',e:'png'},{n:'158',t:'video',e:'mp4'},{n:'159',t:'photo',e:'jpg'},
+      {n:'160',t:'photo',e:'jpg'},{n:'161',t:'photo',e:'jpg'},{n:'162',t:'video',e:'mp4'},
+      {n:'163',t:'photo',e:'jpg'},{n:'164',t:'photo',e:'jpg'},{n:'165',t:'photo',e:'jpg'},
+      {n:'166',t:'photo',e:'jpg'},{n:'167',t:'photo',e:'jpg'},{n:'168',t:'video',e:'mp4'},
+      {n:'169',t:'photo',e:'jpg'},{n:'170',t:'video',e:'mp4'},{n:'171',t:'photo',e:'jpg'},
+      {n:'172',t:'video',e:'mp4'},{n:'173',t:'photo',e:'jpg'},{n:'174',t:'photo',e:'jpg'},
+      {n:'175',t:'video',e:'mp4'},{n:'176',t:'photo',e:'jpg'},{n:'177',t:'photo',e:'jpg'},
+      {n:'178',t:'photo',e:'jpg'},{n:'179',t:'photo',e:'jpg'},{n:'180',t:'photo',e:'jpg'},
+      {n:'181',t:'video',e:'mp4'},{n:'183',t:'photo',e:'jpg'},{n:'184',t:'video',e:'mp4'},
+      {n:'185',t:'photo',e:'jpg'},{n:'186',t:'video',e:'mp4'},{n:'187',t:'photo',e:'jpg'},
+      {n:'188',t:'photo',e:'jpg'},{n:'189',t:'photo',e:'jpg'},{n:'190',t:'photo',e:'jpg'},
+      {n:'191',t:'photo',e:'jpg'},{n:'192',t:'video',e:'mp4'},{n:'193',t:'photo',e:'jpg'},
+      {n:'194',t:'video',e:'mp4'},{n:'195',t:'video',e:'mp4'},{n:'196',t:'photo',e:'jpg'},
+      {n:'197',t:'photo',e:'jpg'},{n:'198',t:'video',e:'mp4'},{n:'199',t:'photo',e:'jpg'},
+      {n:'201',t:'video',e:'mp4'},{n:'202',t:'photo',e:'jpg'},{n:'203',t:'video',e:'mp4'},
+      {n:'204',t:'photo',e:'jpg'},{n:'205',t:'video',e:'mp4'},{n:'206',t:'photo',e:'jpg'},
+      {n:'207',t:'photo',e:'jpg'},{n:'208',t:'video',e:'mp4'},{n:'209',t:'photo',e:'jpg'},
+      {n:'210',t:'photo',e:'jpg'},{n:'211',t:'photo',e:'jpg'},{n:'212',t:'photo',e:'jpg'},
+      {n:'213',t:'photo',e:'jpg'},{n:'214',t:'photo',e:'jpg'},{n:'215',t:'photo',e:'jpg'},
+      {n:'216',t:'photo',e:'jpg'},{n:'217',t:'photo',e:'jpg'},{n:'218',t:'video',e:'mp4'},
+      {n:'219',t:'video',e:'mp4'},{n:'220',t:'photo',e:'jpg'},{n:'221',t:'photo',e:'jpg'},
+      {n:'222',t:'photo',e:'jpg'},{n:'223',t:'photo',e:'jpg'}
+    ]
+  },
+  {
+    date: '2026-03-03', label: 'Mar 3',
+    files: [
+      {n:'224',t:'photo',e:'jpg'},{n:'225',t:'photo',e:'jpg'},{n:'226',t:'photo',e:'jpg'},
+      {n:'227',t:'video',e:'mp4'},{n:'228',t:'video',e:'mp4'},{n:'229',t:'photo',e:'jpg'},
+      {n:'230',t:'photo',e:'jpg'},{n:'231',t:'photo',e:'jpg'},{n:'232',t:'photo',e:'jpg'},
+      {n:'233',t:'photo',e:'jpg'},{n:'234',t:'photo',e:'jpg'},{n:'235',t:'photo',e:'jpg'},
+      {n:'236',t:'photo',e:'jpg'},{n:'237',t:'photo',e:'jpg'},{n:'238',t:'photo',e:'jpg'},
+      {n:'239',t:'photo',e:'jpg'},{n:'240',t:'photo',e:'jpg'},{n:'241',t:'photo',e:'jpg'},
+      {n:'242',t:'photo',e:'jpg'},{n:'243',t:'photo',e:'jpg'},{n:'244',t:'photo',e:'jpg'},
+      {n:'245',t:'photo',e:'jpg'},{n:'246',t:'photo',e:'jpg'},{n:'247',t:'photo',e:'jpg'},
+      {n:'248',t:'photo',e:'jpg'},{n:'249',t:'video',e:'mp4'},{n:'250',t:'photo',e:'jpg'},
+      {n:'251',t:'photo',e:'jpg'},{n:'252',t:'photo',e:'jpg'},{n:'253',t:'photo',e:'png'},
+      {n:'254',t:'photo',e:'jpg'},{n:'255',t:'photo',e:'jpg'},{n:'256',t:'photo',e:'jpg'},
+      {n:'257',t:'photo',e:'jpg'},{n:'258',t:'photo',e:'jpg'},{n:'260',t:'photo',e:'jpg'},
+      {n:'261',t:'video',e:'mp4'},{n:'262',t:'photo',e:'jpg'},{n:'263',t:'video',e:'mp4'},
+      {n:'264',t:'photo',e:'jpg'},{n:'266',t:'photo',e:'jpg'}
+    ]
+  },
+  {
+    date: '2026-03-04', label: 'Mar 4',
+    files: [
+      {n:'267',t:'video',e:'mp4'},{n:'268',t:'video',e:'mp4'},{n:'269',t:'photo',e:'jpg'},
+      {n:'270',t:'video',e:'mp4'},{n:'271',t:'photo',e:'jpg'},{n:'272',t:'photo',e:'jpg'},
+      {n:'273',t:'photo',e:'jpg'},{n:'274',t:'photo',e:'jpg'},{n:'275',t:'video',e:'mp4'},
+      {n:'276',t:'video',e:'mp4'},{n:'277',t:'photo',e:'jpg'},{n:'278',t:'photo',e:'jpg'},
+      {n:'279',t:'photo',e:'jpg'},{n:'280',t:'photo',e:'jpg'},{n:'281',t:'photo',e:'jpg'},
+      {n:'282',t:'photo',e:'jpg'},{n:'283',t:'photo',e:'jpg'},{n:'284',t:'photo',e:'jpg'},
+      {n:'285',t:'photo',e:'jpg'},{n:'286',t:'photo',e:'jpg'},{n:'287',t:'photo',e:'jpg'},
+      {n:'288',t:'photo',e:'jpg'},{n:'289',t:'photo',e:'jpg'},{n:'290',t:'video',e:'mp4'},
+      {n:'291',t:'photo',e:'jpg'},{n:'292',t:'photo',e:'jpg'},{n:'293',t:'photo',e:'jpg'},
+      {n:'294',t:'video',e:'mp4'},{n:'295',t:'photo',e:'jpg'},{n:'296',t:'photo',e:'jpg'},
+      {n:'297',t:'photo',e:'jpg'},{n:'298',t:'photo',e:'jpg'},{n:'299',t:'video',e:'mp4'},
+      {n:'300',t:'video',e:'mp4'},{n:'301',t:'photo',e:'jpg'},{n:'302',t:'photo',e:'jpg'},
+      {n:'303',t:'photo',e:'jpg'}
+    ]
+  },
+  {
+    date: '2026-03-05', label: 'Mar 5',
+    files: [
+      {n:'304',t:'photo',e:'jpg'},{n:'305',t:'photo',e:'jpg'},{n:'306',t:'photo',e:'jpg'},
+      {n:'307',t:'photo',e:'jpg'},{n:'308',t:'photo',e:'jpg'},{n:'309',t:'photo',e:'jpg'},
+      {n:'310',t:'photo',e:'jpg'},{n:'311',t:'photo',e:'jpg'},{n:'312',t:'photo',e:'jpg'},
+      {n:'315',t:'photo',e:'jpg'},{n:'316',t:'video',e:'mp4'},{n:'317',t:'photo',e:'jpg'},
+      {n:'318',t:'video',e:'mp4'},{n:'319',t:'photo',e:'jpg'},{n:'320',t:'video',e:'mp4'},
+      {n:'321',t:'video',e:'mp4'},{n:'322',t:'video',e:'mp4'},{n:'323',t:'photo',e:'jpg'},
+      {n:'324',t:'video',e:'mp4'},{n:'325',t:'photo',e:'jpg'},{n:'327',t:'photo',e:'jpg'},
+      {n:'328',t:'photo',e:'jpg'},{n:'329',t:'photo',e:'jpg'},{n:'330',t:'photo',e:'jpg'},
+      {n:'331',t:'photo',e:'jpg'},{n:'332',t:'photo',e:'jpg'},{n:'333',t:'photo',e:'jpg'},
+      {n:'336',t:'photo',e:'jpg'},{n:'338',t:'photo',e:'jpg'},{n:'339',t:'photo',e:'jpg'},
+      {n:'340',t:'photo',e:'jpg'},{n:'341',t:'photo',e:'jpg'},{n:'342',t:'video',e:'mp4'},
+      {n:'343',t:'photo',e:'jpg'},{n:'344',t:'photo',e:'jpg'},{n:'346',t:'photo',e:'jpg'}
+    ]
+  },
+  {
+    date: '2026-03-06', label: 'Mar 6',
+    files: [
+      {n:'347',t:'video',e:'mp4'},{n:'348',t:'photo',e:'jpg'},{n:'349',t:'photo',e:'jpg'},
+      {n:'350',t:'photo',e:'jpg'},{n:'351',t:'video',e:'mp4'},{n:'352',t:'photo',e:'jpg'},
+      {n:'353',t:'video',e:'mp4'},{n:'354',t:'photo',e:'jpg'},{n:'355',t:'photo',e:'jpg'},
+      {n:'356',t:'photo',e:'jpg'},{n:'357',t:'photo',e:'jpg'},{n:'358',t:'photo',e:'jpg'},
+      {n:'359',t:'photo',e:'jpg'},{n:'360',t:'photo',e:'jpg'},{n:'361',t:'video',e:'mp4'},
+      {n:'362',t:'photo',e:'jpg'},{n:'363',t:'photo',e:'jpg'},{n:'364',t:'video',e:'mp4'},
+      {n:'365',t:'photo',e:'jpg'},{n:'366',t:'photo',e:'jpg'},{n:'367',t:'video',e:'mp4'},
+      {n:'368',t:'photo',e:'jpg'},{n:'369',t:'photo',e:'jpg'},{n:'370',t:'photo',e:'jpg'},
+      {n:'371',t:'photo',e:'jpg'},{n:'373',t:'video',e:'mp4'},{n:'374',t:'photo',e:'jpg'},
+      {n:'375',t:'photo',e:'jpg'},{n:'376',t:'photo',e:'jpg'},{n:'377',t:'photo',e:'jpg'},
+      {n:'378',t:'photo',e:'jpg'},{n:'379',t:'photo',e:'jpg'},{n:'380',t:'photo',e:'jpg'},
+      {n:'381',t:'video',e:'mp4'},{n:'382',t:'video',e:'mp4'}
+    ]
+  },
+  {
+    date: '2026-03-07', label: 'Mar 7',
+    files: [
+      {n:'383',t:'photo',e:'jpg'},{n:'385',t:'photo',e:'jpg'},{n:'386',t:'photo',e:'jpg'},
+      {n:'387',t:'video',e:'mp4'},{n:'388',t:'photo',e:'jpg'},{n:'389',t:'photo',e:'jpg'},
+      {n:'390',t:'photo',e:'jpg'},{n:'391',t:'photo',e:'jpg'},{n:'392',t:'video',e:'mp4'},
+      {n:'394',t:'video',e:'mp4'},{n:'395',t:'photo',e:'jpg'},{n:'396',t:'video',e:'mp4'},
+      {n:'397',t:'photo',e:'jpg'},{n:'398',t:'video',e:'mp4'}
+    ]
+  },
+  {
+    date: '2026-03-08', label: 'Mar 8',
+    files: [
+      {n:'399',t:'photo',e:'jpg'},{n:'400',t:'photo',e:'jpg'},{n:'401',t:'video',e:'mp4'},
+      {n:'402',t:'photo',e:'jpg'},{n:'403',t:'photo',e:'jpg'},{n:'405',t:'photo',e:'jpg'},
+      {n:'407',t:'photo',e:'jpg'},{n:'408',t:'photo',e:'jpg'},{n:'410',t:'photo',e:'jpg'},
+      {n:'411',t:'photo',e:'jpg'},{n:'412',t:'video',e:'mp4'},{n:'413',t:'photo',e:'jpg'},
+      {n:'414',t:'photo',e:'png'},{n:'415',t:'photo',e:'jpg'},{n:'416',t:'photo',e:'jpg'},
+      {n:'417',t:'photo',e:'jpg'},{n:'418',t:'photo',e:'jpg'},{n:'419',t:'photo',e:'jpg'},
+      {n:'420',t:'photo',e:'jpg'},{n:'422',t:'photo',e:'jpg'},{n:'423',t:'photo',e:'jpg'},
+      {n:'424',t:'photo',e:'jpg'},{n:'425',t:'photo',e:'jpg'},{n:'426',t:'photo',e:'jpg'},
+      {n:'428',t:'video',e:'mp4'},{n:'429',t:'photo',e:'jpg'},{n:'430',t:'photo',e:'jpg'},
+      {n:'431',t:'photo',e:'jpg'},{n:'432',t:'video',e:'mp4'},{n:'433',t:'photo',e:'jpg'},
+      {n:'434',t:'photo',e:'jpg'},{n:'435',t:'photo',e:'jpg'},{n:'436',t:'photo',e:'jpg'},
+      {n:'437',t:'photo',e:'jpg'},{n:'438',t:'photo',e:'jpg'},{n:'439',t:'photo',e:'jpg'},
+      {n:'440',t:'photo',e:'jpg'},{n:'441',t:'video',e:'mp4'},{n:'442',t:'photo',e:'jpg'},
+      {n:'443',t:'photo',e:'jpg'},{n:'444',t:'photo',e:'jpg'},{n:'449',t:'video',e:'mp4'},
+      {n:'450',t:'photo',e:'jpg'},{n:'451',t:'photo',e:'jpg'},{n:'452',t:'photo',e:'jpg'},
+      {n:'453',t:'photo',e:'jpg'}
+    ]
+  },
+  {
+    date: '2026-03-09', label: 'Mar 9',
+    files: [
+      {n:'454',t:'photo',e:'jpg'},{n:'455',t:'photo',e:'jpg'},{n:'456',t:'photo',e:'jpg'},
+      {n:'457',t:'photo',e:'jpg'},{n:'458',t:'photo',e:'jpg'},{n:'459',t:'photo',e:'jpg'},
+      {n:'460',t:'video',e:'mp4'},{n:'462',t:'photo',e:'jpg'},{n:'463',t:'photo',e:'jpg'},
+      {n:'464',t:'photo',e:'jpg'},{n:'466',t:'photo',e:'jpg'},{n:'467',t:'photo',e:'jpg'},
+      {n:'468',t:'photo',e:'jpg'},{n:'469',t:'photo',e:'jpg'},{n:'470',t:'photo',e:'jpg'},
+      {n:'471',t:'photo',e:'jpg'},{n:'473',t:'photo',e:'jpg'},{n:'474',t:'photo',e:'jpg'},
+      {n:'475',t:'photo',e:'jpg'},{n:'476',t:'photo',e:'jpg'},{n:'477',t:'photo',e:'jpg'},
+      {n:'479',t:'photo',e:'jpg'},{n:'480',t:'photo',e:'jpg'},{n:'481',t:'photo',e:'jpg'},
+      {n:'482',t:'photo',e:'jpg'},{n:'483',t:'photo',e:'jpg'},{n:'484',t:'video',e:'mp4'},
+      {n:'485',t:'photo',e:'jpg'},{n:'486',t:'photo',e:'jpg'},{n:'487',t:'photo',e:'jpg'},
+      {n:'488',t:'photo',e:'jpg'}
+    ]
+  }
+];
+
+const PREFIX = 'SkiHolidayNorway2026_';
+const lbItems = [];
+
+function src(date, f) {
+  return `media/${PREFIX}${date}_Norway_${f.n}.${f.e}`;
+}
+
+function build() {
+  const nav  = document.getElementById('nav-inner');
+  const main = document.getElementById('main');
+  let totalPhotos = 0, totalVideos = 0;
+
+  days.forEach((day, di) => {
+    const btn = document.createElement('button');
+    btn.className = 'day-btn' + (di === 0 ? ' active' : '');
+    btn.textContent = day.label;
+    btn.onclick = () => scrollToDay(di);
+    btn.id = `navbtn-${di}`;
+    nav.appendChild(btn);
+
+    const section = document.createElement('section');
+    section.className = 'day-section';
+    section.id = `day-${di}`;
+    section.innerHTML = `
+      <div class="day-header">
+        <div class="day-title">${day.label}</div>
+        <div class="day-count">${day.files.length} items</div>
+        <div class="day-date">${day.date}</div>
+      </div>`;
+
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+
+    day.files.forEach(f => {
+      const item = document.createElement('div');
+      item.className = 'media-item';
+      const fileSrc = src(day.date, f);
+
+      if (f.t === 'video') {
+        const lbIdx = lbItems.length;
+        lbItems.push({ type: 'video', src: fileSrc, label: `${day.label} · #${f.n}` });
+        item.innerHTML = `
+          <video src="${fileSrc}" muted preload="none"></video>
+          <div class="play-icon">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="rgba(0,0,0,0.5)"/><polygon points="10,8 18,12 10,16" fill="white"/></svg>
+          </div>
+          <span class="badge">MP4</span>`;
+        item.onclick = () => openLightbox(lbIdx);
+        totalVideos++;
+      } else {
+        const lbIdx = lbItems.length;
+        lbItems.push({ type: 'image', src: fileSrc, label: `${day.label} · #${f.n}` });
+        item.innerHTML = `<img src="${fileSrc}" alt="Photo ${f.n}" loading="lazy">`;
+        item.onclick = () => openLightbox(lbIdx);
+        totalPhotos++;
+      }
+
+      grid.appendChild(item);
+    });
+
+    section.appendChild(grid);
+    main.appendChild(section);
+  });
+
+  document.getElementById('stat-photos').textContent = totalPhotos;
+  document.getElementById('stat-videos').textContent = totalVideos;
+}
+
+function scrollToDay(di) {
+  document.getElementById(`day-${di}`).scrollIntoView({ behavior: 'smooth' });
+  document.querySelectorAll('.day-btn').forEach((b,i) => b.classList.toggle('active', i===di));
+}
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const di = e.target.id.replace('day-','');
+      document.querySelectorAll('.day-btn').forEach((b,i) => b.classList.toggle('active', String(i)===di));
+    }
+  });
+}, { rootMargin: '-30% 0px -60% 0px' });
+
+let lbCurrent = 0;
+
+function openLightbox(idx) {
+  lbCurrent = idx;
+  renderLightbox();
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow = '';
+  const vid = document.getElementById('lb-content').querySelector('video');
+  if (vid) vid.pause();
+}
+
+function renderLightbox() {
+  const item = lbItems[lbCurrent];
+  const content = document.getElementById('lb-content');
+  const prevVid = content.querySelector('video');
+  if (prevVid) prevVid.pause();
+  Array.from(content.childNodes).forEach(n => {
+    if (!n.classList || (!n.classList.contains('lb-prev') && !n.classList.contains('lb-next')))
+      content.removeChild(n);
+  });
+
+  if (item.type === 'image') {
+    const img = document.createElement('img');
+    img.src = item.src; img.alt = item.label;
+    content.insertBefore(img, content.firstChild);
+  } else {
+    const vid = document.createElement('video');
+    vid.src = item.src; vid.controls = true; vid.autoplay = true;
+    content.insertBefore(vid, content.firstChild);
+  }
+
+  document.getElementById('lb-info').textContent = `${item.label}  (${lbCurrent+1} / ${lbItems.length})`;
+
+  const dots = document.getElementById('lb-dots');
+  dots.innerHTML = '';
+  const total = lbItems.length;
+  const range = 7;
+  let start = Math.max(0, lbCurrent - Math.floor(range/2));
+  let end   = Math.min(total-1, start + range - 1);
+  start = Math.max(0, end - range + 1);
+  for (let i = start; i <= end; i++) {
+    const d = document.createElement('div');
+    d.className = 'lb-dot' + (i===lbCurrent ? ' active' : '');
+    d.onclick = () => { lbCurrent = i; renderLightbox(); };
+    dots.appendChild(d);
+  }
+}
+
+function lbStep(dir) {
+  lbCurrent = (lbCurrent + dir + lbItems.length) % lbItems.length;
+  renderLightbox();
+}
+
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('lightbox').classList.contains('open')) return;
+  if (e.key === 'ArrowRight') lbStep(1);
+  if (e.key === 'ArrowLeft')  lbStep(-1);
+  if (e.key === 'Escape') closeLightbox();
+});
+document.getElementById('lightbox').addEventListener('click', e => {
+  if (e.target === document.getElementById('lightbox')) closeLightbox();
+});
+
+function addSnowflakes() {
+  const container = document.getElementById('snowflakes');
+  const chars = ['❄','❅','❆','·','·'];
+  for (let i = 0; i < 20; i++) {
+    const s = document.createElement('span');
+    s.className = 'snowflake';
+    s.textContent = chars[Math.floor(Math.random() * chars.length)];
+    s.style.left = Math.random() * 100 + '%';
+    s.style.animationDuration = (2 + Math.random() * 3) + 's';
+    s.style.animationDelay = (Math.random() * 5) + 's';
+    s.style.fontSize = (0.6 + Math.random() * 0.8) + 'em';
+    container.appendChild(s);
+  }
+}
+
+build();
+addSnowflakes();
+days.forEach((_, di) => {
+  const el = document.getElementById(`day-${di}`);
+  if (el) observer.observe(el);
+});
+</script>
+</body>
+</html>
